@@ -1,303 +1,148 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>$TOBUFF - Toraja Defense</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-    html,body{overscroll-behavior:none;background:#090d16;color:#f8fafc;font-family:system-ui,sans-serif;overflow:hidden;height:100%;width:100%;position:fixed}
-    #hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:5px;pointer-events:none;z-index:10;flex-wrap:wrap}
-    .pill{background:rgba(15,23,42,.88);border:1px solid #334155;padding:5px 9px;border-radius:10px;font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px}
-    .gold{color:#fbbf24}.green{color:#10b981}.red{color:#ef4444}
-    .bar{width:50px;height:7px;background:#1e293b;border-radius:4px;overflow:hidden}
-    #hp-fill{width:100%;height:100%;background:#10b981;transition:width .2s}
-    #horn-fill{width:0%;height:100%;background:#fbbf24;transition:width .15s}
-    #controls-bottom{position:absolute;bottom:12px;left:12px;right:12px;z-index:15;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-    .ammo-group{display:flex;gap:5px;pointer-events:auto}
-    .ammo-btn{background:rgba(15,23,42,.92);color:#94a3b8;border:2px solid #334155;padding:7px 9px;border-radius:12px;font-weight:800;font-size:10px;text-align:center}
-    .ammo-btn.active{border-color:#fbbf24;color:#fbbf24;background:rgba(251,191,36,.18)}
-    #super-btn{pointer-events:auto;background:#1e293b;color:#64748b;border:2px solid #334155;padding:11px 13px;border-radius:14px;font-weight:900;font-size:11px}
-    #super-btn.ready{background:linear-gradient(135deg,#10b981,#fbbf24);color:#090d16;border-color:#fff;box-shadow:0 0 20px rgba(16,185,129,.8)}
-    #game{display:block;width:100%;height:100%;touch-action:none}
-    #overlay{position:absolute;inset:0;background:rgba(9,13,22,.85);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;z-index:30}
-    #overlay h1{font-size:22px;color:#fbbf24;margin-bottom:8px}
-    #overlay p{font-size:13px;color:#cbd5e1;max-width:360px;margin-bottom:20px;line-height:1.5}
-    .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-    button.main-btn{background:#f59e0b;color:#090d16;border:none;padding:14px 24px;border-radius:10px;font-weight:800;font-size:15px}
-    button.x-btn{background:#1d9bf0;color:#fff;border:none;padding:14px 20px;border-radius:10px;font-weight:800;font-size:14px}
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>$TOBUFF - Toraja Defense</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{background:#090d16;color:#f8fafc;font-family:sans-serif;overflow:hidden;height:100%;width:100%;position:fixed}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:5px;pointer-events:none;z-index:10;flex-wrap:wrap}
+.pill{background:rgba(15,23,42,.9);border:1px solid #334155;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px}
+.gold{color:#fbbf24}.green{color:#10b981}
+.bar{width:48px;height:7px;background:#1e293b;border-radius:4px;overflow:hidden}
+#hp-fill{width:100%;height:100%;background:#10b981}
+#horn-fill{width:0%;height:100%;background:#fbbf24}
+#controls{position:absolute;bottom:12px;left:12px;right:12px;z-index:15;display:flex;justify-content:space-between;pointer-events:none}
+.ammo-group{display:flex;gap:5px;pointer-events:auto}
+.ammo-btn{background:#0f172a;color:#94a3b8;border:2px solid #334155;padding:8px;border-radius:10px;font-weight:800;font-size:10px}
+.ammo-btn.active{border-color:#fbbf24;color:#fbbf24}
+#super-btn{pointer-events:auto;background:#1e293b;color:#64748b;border:2px solid #334155;padding:10px 12px;border-radius:12px;font-weight:900;font-size:11px}
+#super-btn.ready{background:#10b981;color:#090d16;border-color:#fff}
+#game{display:block;width:100%;height:100%;touch-action:none}
+#overlay{position:absolute;inset:0;background:rgba(9,13,22,.88);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;z-index:30}
+#overlay h1{font-size:22px;color:#fbbf24;margin-bottom:8px}
+#overlay p{font-size:13px;color:#cbd5e1;max-width:340px;margin-bottom:20px}
+button.main-btn{background:#f59e0b;color:#090d16;border:none;padding:14px 24px;border-radius:10px;font-weight:800;font-size:15px}
+button.x-btn{background:#1d9bf0;color:#fff;border:none;padding:14px 20px;border-radius:10px;font-weight:800;font-size:14px;margin-left:8px}
+</style>
 </head>
 <body>
-  <div id="hud">
-    <div class="pill"><span class="gold">$TOBUFF</span> | LV<span id="level">1</span>/4</div>
-    <div class="pill">HP <div class="bar"><div id="hp-fill"></div></div></div>
-    <div class="pill">HORN <div class="bar"><div id="horn-fill"></div></div></div>
-    <div class="pill">MCAP: <span id="mcap" class="green">$10K</span></div>
+<div id="hud">
+  <div class="pill"><span class="gold">$TOBUFF</span> | LV<span id="lv">1</span>/4</div>
+  <div class="pill">HP <div class="bar"><div id="hp-fill"></div></div></div>
+  <div class="pill">HORN <div class="bar"><div id="horn-fill"></div></div></div>
+  <div class="pill">MCAP: <span id="mcap" class="green">$10K</span></div>
+</div>
+<canvas id="game"></canvas>
+<div id="controls">
+  <div class="ammo-group">
+    <button class="ammo-btn active" id="btn-bean" onclick="setAmmo('bean')">BEANS</button>
+    <button class="ammo-btn" id="btn-splash" onclick="setAmmo('splash')">SPLASH</button>
+    <button class="ammo-btn" id="btn-cube" onclick="setAmmo('cube')">CUBE</button>
   </div>
-  <canvas id="game"></canvas>
-  <div id="controls-bottom">
-    <div class="ammo-group">
-      <button class="ammo-btn active" id="btn-bean" onclick="setAmmo('bean')">BEANS</button>
-      <button class="ammo-btn" id="btn-splash" onclick="setAmmo('splash')">SPLASH</button>
-      <button class="ammo-btn" id="btn-cube" onclick="setAmmo('cube')">ZK-CUBE</button>
-    </div>
-    <button id="super-btn" onclick="triggerHornBlast()">HORN (0%)</button>
+  <button id="super-btn" onclick="hornBlast()">HORN (0%)</button>
+</div>
+<div id="overlay">
+  <h1 id="ov-t">$TOBUFF: TORAJA DEFENSE</h1>
+  <p id="ov-d">Lindungi Tongkonan 4 Level! Geser jari di layar untuk membidik tembakan otomatis Tobuff, dan kalahkan Trombo di Level 4!</p>
+  <div>
+    <button id="s-btn" class="main-btn" onclick="start()">MULAI MAIN</button>
+    <button id="x-btn" class="x-btn" style="display:none" onclick="share()">SHARE X</button>
   </div>
-  <div id="overlay">
-    <h1 id="ov-title">$TOBUFF: TORAJA DEFENSE</h1>
-    <p id="ov-desc">Lindungi Tongkonan melewati 4 Level! Tahan & geser jari untuk menembakkan Biji Kopi, dan kalahkan Trombo The Final Boss di Level 4!</p>
-    <div class="btn-row">
-      <button id="start-btn" class="main-btn" onclick="startGame()">MULAI LEVEL 1</button>
-      <button id="share-btn" class="x-btn" style="display:none" onclick="shareX()">POST SCORE KE X</button>
-    </div>
-  </div>
-  <script>
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    let W = canvas.width = window.innerWidth;
-    let H = canvas.height = window.innerHeight;
-    const ASSET_PATHS = {
-      tobuff: '1000723189-cutout.png',
-      air: '1000723498-removebg.png',
-      ground: '1000723499-removebg.png',
-      shield: '1000723500-removebg.png',
-      boss: '1000723493.png'
-    };
-    const IMAGES = {};
-    for (const [k, s] of Object.entries(ASSET_PATHS)) {
-      if (s) { const img = new Image(); img.src = s; IMAGES[k] = img; }
-    }
-    let running = false, score = 0, mcap = 10, hp = 100, hornEnergy = 0, level = 1, combo = 0, comboTimer = 0, currentAmmo = 'bean';
-    let tobuffPos = { x: W / 2, y: H - 155 }, aimAngle = -Math.PI / 2, isFiring = false, fireCooldown = 0, beamTimer = 0;
-    let projectiles = [], enemies = [], enemyProjectiles = [], coffeeCups = [], particles = [], popups = [];
-       function setAmmo(t) {
-      currentAmmo = t;
-      document.querySelectorAll('.ammo-btn').forEach(function(b) { b.classList.remove('active'); });
-      document.getElementById('btn-' + t).classList.add('active');
-    }
-    window.addEventListener('resize', function() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      tobuffPos = { x: W / 2, y: H - 155 };
-    });
-    function startGame() {
-      score = 0; mcap = 10; hp = 100; hornEnergy = 0; level = 1; combo = 0; comboTimer = 0;
-      bossActive = false; bossDefeated = false;
-      projectiles = []; enemies = []; enemyProjectiles = []; coffeeCups = []; particles = []; popups = []; beamTimer = 0;
-      tobuffPos = { x: W / 2, y: H - 155 };
-      updateHUD();
-      document.getElementById('overlay').style.display = 'none';
-      document.getElementById('share-btn').style.display = 'none';
-      running = true; isFiring = true; spawnEnemy();
-    }
-    function updateHUD() {
-      document.getElementById('level').innerText = level;
-      const m = document.getElementById('mcap');
-      m.innerText = mcap >= 1000 ? '$' + (mcap / 1000).toFixed(2) + 'M' : '$' + mcap + 'K';
-      m.className = mcap >= 10 ? 'green' : 'red';
-      const hf = document.getElementById('hp-fill');
-      hf.style.width = Math.max(0, hp) + '%';
-      hf.style.background = hp > 50 ? '#10b981' : (hp > 25 ? '#f59e0b' : '#ef4444');
-      document.getElementById('horn-fill').style.width = Math.min(100, hornEnergy) + '%';
-      const b = document.getElementById('super-btn');
-      if (hornEnergy >= 100) { b.classList.add('ready'); b.innerText = 'HORN BLAST!'; }
-      else { b.classList.remove('ready'); b.innerText = 'HORN (' + Math.floor(hornEnergy) + '%)'; }
-    }
-    function addPopup(x, y, text, color) { popups.push({ x: x, y: y, text: text, color: color, life: 45 }); }
-    function boom(x, y, color, c) {
-      for (let i = 0; i < c; i++) particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 9, vy: (Math.random() - 0.5) * 9, life: 24, color: color });
-    }
-    function shootWeapon() {
-      const s = Math.max(11, H * 0.018);
-      if (currentAmmo === 'bean') {
-        const a = aimAngle + (Math.random() - 0.5) * 0.06;
-        projectiles.push({ x: tobuffPos.x + Math.cos(a) * 28, y: tobuffPos.y + Math.sin(a) * 28, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 7, type: 'bean', dmg: 1, bounces: 0 });
-      } else if (currentAmmo === 'splash') {
-        for (let i = -1.5; i <= 1.5; i += 1) {
-          const a = aimAngle + i * 0.12;
-          projectiles.push({ x: tobuffPos.x + Math.cos(a) * 28, y: tobuffPos.y + Math.sin(a) * 28, vx: Math.cos(a) * s * 0.85, vy: Math.sin(a) * s * 0.85, r: 6, type: 'splash', dmg: 0.85, bounces: 0 });
-        }
-      } else {
-        projectiles.push({ x: tobuffPos.x + Math.cos(aimAngle) * 28, y: tobuffPos.y + Math.sin(aimAngle) * 28, vx: Math.cos(aimAngle) * s * 0.9, vy: Math.sin(aimAngle) * s * 0.9, r: 10, type: 'cube', dmg: 1.5, bounces: 3, hitIds: [] });
+</div>
+<script>
+var c=document.getElementById('game'),ctx=c.getContext('2d');
+var W=c.width=window.innerWidth,H=c.height=window.innerHeight;
+var imgs={},paths={tobuff:'1000723189-cutout.png',air:'1000723498-removebg.png',ground:'1000723499-removebg.png',shield:'1000723500-removebg.png',boss:'1000723493.png'};
+for(var k in paths){imgs[k]=new Image();imgs[k].src=paths[k];}
+var run=false,score=0,mcap=10,hp=100,horn=0,lv=1,ammo='bean',aim=-Math.PI/2,cd=0,beam=0;
+var tx=W/2,ty=H-150,projs=[],ens=[],eprojs=[],cups=[],st=0,ct=0,bossOn=false,bossDead=false;
+  function setAmmo(t){ammo=t;var b=document.querySelectorAll('.ammo-btn');for(var i=0;i<b.length;i++)b[i].classList.remove('active');document.getElementById('btn-'+t).classList.add('active');}
+function start(){score=0;mcap=10;hp=100;horn=0;lv=1;bossOn=false;bossDead=false;projs=[];ens=[];eprojs=[];cups=[];beam=0;tx=W/2;ty=H-150;st=95;hud();document.getElementById('overlay').style.display='none';run=true;}
+function hud(){
+  document.getElementById('lv').innerText=lv;document.getElementById('mcap').innerText='$'+mcap+'K';
+  document.getElementById('hp-fill').style.width=Math.max(0,hp)+'%';document.getElementById('horn-fill').style.width=Math.min(100,horn)+'%';
+  var b=document.getElementById('super-btn');
+  if(horn>=100){b.classList.add('ready');b.innerText='HORN BLAST!';}else{b.classList.remove('ready');b.innerText='HORN ('+Math.floor(horn)+'%)';}
+}
+function hornBlast(){
+  if(!run||horn<100)return;horn=0;beam=25;hud();eprojs=[];
+  for(var i=ens.length-1;i>=0;i--){
+    if(ens[i].t==='boss'){ens[i].hp-=18;if(ens[i].hp<=0){ens.splice(i,1);over(true);return;}}
+    else{ens.splice(i,1);score+=200;mcap+=25;}
+  }
+  lvUp();hud();
+}
+function lvUp(){if(lv===1&&mcap>=100)lv=2;else if(lv===2&&mcap>=300)lv=3;else if(lv===3&&mcap>=700)lv=4;}
+function aimAt(e){var r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;aim=Math.atan2(Math.min(ty-25,t.clientY-r.top)-ty,(t.clientX-r.left)-tx);}
+c.addEventListener('touchstart',function(e){e.preventDefault();if(run)aimAt(e);},{passive:false});
+c.addEventListener('touchmove',function(e){e.preventDefault();if(run)aimAt(e);},{passive:false});
+c.addEventListener('mousedown',function(e){if(run)aimAt(e);});
+c.addEventListener('mousemove',function(e){if(run)aimAt(e);});
+function over(w){run=false;document.getElementById('ov-t').innerText=w?'VICTORY! TROMBO KALAH!':'TONGKONAN RUNTUH!';document.getElementById('ov-d').innerText='Level '+lv+'/4 | Score: '+score+' | MCAP: $'+mcap+'K';document.getElementById('s-btn').innerText='MAIN LAGI';document.getElementById('x-btn').style.display='inline-block';document.getElementById('overlay').style.display='flex';}
+function share(){window.open('https://twitter.com('Skor '+score+' ($'+mcap+'K MCAP) di $TOBUFF: Toraja Defense! #TOBUFF'),'_blank');}
+  function update(){
+  if(!run)return;if(beam>0)beam--;if(cd>0)cd--;
+  if(cd<=0){
+    var s=13;
+    if(ammo==='splash'){for(var i=-1;i<=1;i++)projs.push({x:tx,y:ty-20,vx:Math.cos(aim+i*.15)*s,vy:Math.sin(aim+i*.15)*s,r:6,t:'splash',d:1});cd=20;}
+    else{projs.push({x:tx,y:ty-20,vx:Math.cos(aim)*s,vy:Math.sin(aim)*s,r:ammo==='cube'?10:7,t:ammo,d:ammo==='cube'?2:1});cd=ammo==='cube'?16:9;}
+  }
+  if(++st>=Math.max(40,100-lv*12)){
+    st=0;
+    if(lv===4&&!bossOn&&!bossDead){bossOn=true;ens.push({x:W/2,y:70,vx:1.5,vy:.25,r:48,hp:50,mhp:50,t:'boss',at:80});}
+    else{var r=Math.random(),t=lv===1?(r<.6?'air':'ground'):(r<.4?'air':r<.7?'ground':'shield');ens.push({x:40+Math.random()*(W-80),y:40,vx:0,vy:1.3+lv*.25,r:24,hp:t==='shield'?4:2,mhp:t==='shield'?4:2,t:t,sh:t==='shield',sl:0});}
+  }
+  if(++ct>=420){ct=0;cups.push({x:40+Math.random()*(W-80),y:50,vy:1.6});}
+  for(var i=cups.length-1;i>=0;i--){cups[i].y+=cups[i].vy;if(cups[i].y>H-130)cups.splice(i,1);}
+  for(var i=projs.length-1;i>=0;i--){
+    var p=projs[i];p.x+=p.vx;p.y+=p.vy;var hit=false;
+    for(var j=cups.length-1;j>=0;j--){if(Math.hypot(p.x-cups[j].x,p.y-cups[j].y)<p.r+16){hp=Math.min(100,hp+20);horn=Math.min(100,horn+15);cups.splice(j,1);hit=true;hud();break;}}
+    if(hit){projs.splice(i,1);continue;}
+    for(var j=ens.length-1;j>=0;j--){
+      var e=ens[j];
+      if(Math.hypot(p.x-e.x,p.y-e.y)<p.r+e.r){
+        if(e.sh&&p.t!=='cube'){e.hp-=0.5;if(e.hp<=2)e.sh=false;}else{e.sh=false;e.hp-=p.d;}
+        if(p.t==='splash')e.sl=100;
+        if(e.hp<=0){score+=100;mcap+=(e.t==='boss'?300:15);horn=Math.min(100,horn+12);var wb=e.t==='boss';ens.splice(j,1);lvUp();hud();if(wb){over(true);return;}}
+        projs.splice(i,1);hit=true;break;
       }
     }
-    function triggerHornBlast() {
-      if (!running || hornEnergy < 100) return;
-      hornEnergy = 0; beamTimer = 30; updateHUD();
-      let wiped = 0; enemyProjectiles = [];
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const e = enemies[i]; boom(e.x, e.y, '#10b981', 15);
-        if (e.type === 'boss') {
-          e.hp -= 16;
-          if (e.hp <= 0) { enemies.splice(i, 1); bossActive = false; bossDefeated = true; endScreen(true); return; }
-        } else { enemies.splice(i, 1); wiped++; }
-      }
-      const b = Math.max(500, wiped * 250);
-      score += b; mcap += Math.max(60, wiped * 30);
-      addPopup(W / 2, H * 0.42, 'HORN BLAST! +' + b, '#10b981');
-      checkLevel(); updateHUD();
-    }
-    function checkLevel() {
-      if (level === 1 && mcap >= 100) { level = 2; addPopup(W / 2, H * 0.32, 'LEVEL 2: SHIELD BOT!', '#fbbf24'); }
-      else if (level === 2 && mcap >= 300) { level = 3; addPopup(W / 2, H * 0.32, 'LEVEL 3: BADAI FUD!', '#f97316'); }
-      else if (level === 3 && mcap >= 700) { level = 4; addPopup(W / 2, H * 0.32, 'LEVEL 4: FINAL BOSS!', '#ef4444'); }
-    }
-    function spawnEnemy() {
-      const bs = (1.05 + level * 0.25 + Math.random() * 0.35) * (H / 750);
-      if (level === 4 && !bossActive && !bossDefeated) {
-        bossActive = true;
-        enemies.push({ x: W / 2, y: 75, vx: 1.5, vy: bs * 0.2, r: 50, hp: 55, maxHp: 55, type: 'boss', shield: false, slowTimer: 0, attackTimer: 80, wobble: 0 });
-        addPopup(W / 2, H * 0.28, 'TROMBO THE FINAL BOSS!', '#ef4444');
-        return;
-      }
-      const r = Math.random();
-      let type = level === 1 ? (r < 0.65 ? 'air' : 'ground') : (r < 0.4 ? 'air' : (r < 0.72 ? 'ground' : 'shield'));
-      enemies.push({
-        x: 45 + Math.random() * (W - 90), y: 45,
-        vx: type === 'air' ? (Math.random() - 0.5) * 1.2 : 0,
-        vy: type === 'shield' ? bs * 0.75 : bs,
-        r: type === 'shield' ? 24 : 21,
-        hp: type === 'shield' ? 4 : (type === 'ground' ? 2 : 1),
-        maxHp: type === 'shield' ? 4 : (type === 'ground' ? 2 : 1),
-        type: type, shield: type === 'shield', slowTimer: 0, wobble: Math.random() * Math.PI * 2
-      });
-    }
-    function updateAim(e) {
-      const r = canvas.getBoundingClientRect();
-      const t = (e.touches && e.touches.length) ? e.touches[0] : e;
-      aimAngle = Math.atan2(Math.min(tobuffPos.y - 25, t.clientY - r.top) - tobuffPos.y, (t.clientX - r.left) - tobuffPos.x);
-    }
-    function onStart(e) { if (e.target.tagName === 'BUTTON') return; if (e.cancelable) e.preventDefault(); if (!running) return; isFiring = true; updateAim(e); }
-    function onMove(e) { if (e.cancelable) e.preventDefault(); if (!running || !isFiring) return; updateAim(e); }
-    function onEnd() { }
-    canvas.addEventListener('mousedown', onStart); canvas.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onEnd);
-    canvas.addEventListener('touchstart', onStart, { passive: false }); canvas.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', onEnd);
-    function endScreen(win) {
-      running = false;
-      document.getElementById('ov-title').innerText = win ? 'VICTORY! TROMBO KALAH!' : 'TONGKONAN RUNTUH!';
-      document.getElementById('ov-desc').innerHTML = 'Level: <b>' + level + '/4</b> | Score: <b style="color:#fbbf24">' + score + '</b> | MCAP: <b style="color:#10b981">$' + mcap + 'K</b>';
-      document.getElementById('start-btn').innerText = 'MAIN LAGI';
-      document.getElementById('share-btn').style.display = 'inline-block';
-      document.getElementById('overlay').style.display = 'flex';
-    }
-    function shareX() {
-      const msg = encodeURIComponent('Skor ' + score + ' ($' + mcap + 'K MCAP) di $TOBUFF: Toraja Defense! #TOBUFF');
-      window.open('https://twitter.com' + msg, '_blank');
-    }
-    function update() {
-      if (!running) return;
-      if (comboTimer > 0) comboTimer--; else combo = 0;
-      if (beamTimer > 0) beamTimer--;
-      if (fireCooldown > 0) fireCooldown--;
-      if (isFiring && fireCooldown <= 0) { shootWeapon(); fireCooldown = currentAmmo === 'bean' ? 8 : (currentAmmo === 'splash' ? 22 : 18); }
-      if (++spawnTimer >= Math.max(38, 105 - level * 13)) { spawnEnemy(); spawnTimer = 0; }
-      if (++cupTimer >= 450) { coffeeCups.push({ x: 40 + Math.random() * (W - 80), y: 60, vy: 1.5, r: 18, bob: 0 }); cupTimer = 0; }
-      for (let i = coffeeCups.length - 1; i >= 0; i--) {
-        const c = coffeeCups[i]; c.y += c.vy; c.bob += 0.08; c.x += Math.sin(c.bob) * 1.1;
-        if (c.y > H - 140) coffeeCups.splice(i, 1);
-      }
-      for (let i = projectiles.length - 1; i >= 0; i--) {
-        const p = projectiles[i]; p.x += p.vx; p.y += p.vy; let hit = false;
-        for (let j = coffeeCups.length - 1; j >= 0; j--) {
-          const c = coffeeCups[j];
-          if (Math.hypot(p.x - c.x, p.y - c.y) < p.r + c.r) {
-            hp = Math.min(100, hp + 20); hornEnergy = Math.min(100, hornEnergy + 15);
-            boom(c.x, c.y, '#fbbf24', 12); addPopup(c.x, c.y, '+20 HP KOPI!', '#fbbf24');
-            coffeeCups.splice(j, 1); hit = true; updateHUD(); break;
-          }
-        }
-        if (hit && p.type !== 'cube') { projectiles.splice(i, 1); continue; }
-        for (let j = enemyProjectiles.length - 1; j >= 0; j--) {
-          const ep = enemyProjectiles[j];
-          if (Math.hypot(p.x - ep.x, p.y - ep.y) < p.r + ep.r) {
-            boom(ep.x, ep.y, '#38bdf8', 8); enemyProjectiles.splice(j, 1);
-            if (p.type !== 'cube') { projectiles.splice(i, 1); break; }
-          }
-        }
-        if (!projectiles[i]) continue;
-        for (let j = enemies.length - 1; j >= 0; j--) {
-          const e = enemies[j];
-          if (p.hitIds && p.hitIds.includes(j)) continue;
-          if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
-            if (e.shield && p.type !== 'cube') { e.hp -= p.dmg * 0.4; boom(p.x, p.y, '#ef4444', 5); if (e.hp <= e.maxHp * 0.5) e.shield = false; }
-            else { if (e.shield && p.type === 'cube') { e.shield = false; addPopup(e.x, e.y - 20, 'SHIELD BROKEN!', '#38bdf8'); } e.hp -= p.dmg; boom(p.x, p.y, '#10b981', 6); }
-            if (p.type === 'splash') e.slowTimer = 120;
-            if (e.hp <= 0) {
-              combo++; comboTimer = 90; const m = Math.min(5, 1 + Math.floor(combo / 3)), pts = (e.type === 'boss' ? 3000 : 100) * m;
-              score += pts; mcap += (e.type === 'boss' ? 350 : 14 * m); hornEnergy = Math.min(100, hornEnergy + (e.type === 'boss' ? 50 : 12));
-              boom(e.x, e.y, '#10b981', 15); addPopup(e.x, e.y - 12, '+' + pts, '#10b981');
-              const wb = e.type === 'boss'; enemies.splice(j, 1); checkLevel(); updateHUD();
-              if (wb) { bossActive = false; bossDefeated = true; endScreen(true); return; }
-            }
-                  if (p.type === 'cube' && p.bounces > 0) { p.bounces--; p.hitIds.push(j); p.vx = (Math.random() - 0.5) * 14; }
-            else projectiles.splice(i, 1);
-            break;
-          }
-        }
-        if (projectiles[i] && (p.y < -30 || p.x < -30 || p.x > W + 30)) projectiles.splice(i, 1);
-      }
-      const ry = H - 145;
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const e = enemies[i], sm = e.slowTimer > 0 ? 0.45 : 1;
-        if (e.slowTimer > 0) e.slowTimer--;
-        if (e.type === 'boss') {
-          e.x += e.vx * sm; if (e.x < 65 || e.x > W - 65) e.vx *= -1; e.y += e.vy * sm;
-          if (--e.attackTimer <= 0) { e.attackTimer = 85; enemyProjectiles.push({ x: e.x, y: e.y + 30, vx: (tobuffPos.x - e.x) * 0.012, vy: 3.7, r: 15, label: 'FAKE YIELD' }); }
-        } else {
-          e.y += e.vy * sm; if (e.type === 'air') { e.wobble += 0.05; e.x += Math.sin(e.wobble) * 1.1; }
-        }
-        if (e.y + e.r >= ry) {
-          const d = e.type === 'boss' ? 100 : 15; hp -= d; mcap = Math.max(1, mcap - 15); combo = 0;
-          boom(e.x, ry, '#ef4444', 15); addPopup(e.x, ry - 15, '-' + d + ' HP!', '#ef4444');
-          enemies.splice(i, 1); updateHUD(); if (hp <= 0) { endScreen(false); return; }
-        }
-      }
-      for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
-        const ep = enemyProjectiles[i]; ep.x += ep.vx; ep.y += ep.vy;
-        if (ep.y >= ry) { hp -= 12; boom(ep.x, ry, '#ef4444', 10); enemyProjectiles.splice(i, 1); updateHUD(); if (hp <= 0) { endScreen(false); return; } }
-      }
-      for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; if (--pt.life <= 0) particles.splice(i, 1); }
-      for (let i = popups.length - 1; i >= 0; i--) { const pop = popups[i]; pop.y -= 0.8; if (--pop.life <= 0) popups.splice(i, 1); }
-    }
-    function draw() {
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      if (level === 4) { sky.addColorStop(0, '#1e1b4b'); sky.addColorStop(1, '#78350f'); }
-      else if (level === 3) { sky.addColorStop(0, '#1f1018'); sky.addColorStop(1, '#9a3412'); }
-      else if (level === 2) { sky.addColorStop(0, '#0f172a'); sky.addColorStop(1, '#1e3a5f'); }
-      else { sky.addColorStop(0, '#060913'); sky.addColorStop(1, '#1e293b'); }
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = level === 1 ? '#111827' : '#1e293b'; ctx.beginPath(); ctx.moveTo(0, H * 0.62); ctx.lineTo(W * 0.2, H * 0.42); ctx.lineTo(W * 0.55, H * 0.38); ctx.lineTo(W * 0.8, H * 0.5); ctx.lineTo(W, H * 0.44); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
-      ctx.fillStyle = level === 1 ? '#064e3b' : '#065f46'; ctx.beginPath(); ctx.moveTo(0, H * 0.68); ctx.quadraticCurveTo(W * 0.3, H * 0.58, W * 0.65, H * 0.67); ctx.quadraticCurveTo(W * 0.85, H * 0.72, W, H * 0.64); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
-      const cx = W / 2, by = H - 52;
-      ctx.fillStyle = '#1c1917'; ctx.fillRect(0, by, W, 55); ctx.fillStyle = '#b45309'; ctx.fillRect(0, by, W, 3);
-      ctx.fillStyle = '#451a03'; [-44, -22, 0, 22, 44].forEach(function(o) { ctx.fillRect(cx + o - 4, by - 42, 8, 42); });
-      ctx.fillStyle = '#7f1d1d'; ctx.fillRect(cx - 48, by - 76, 96, 34); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.strokeRect(cx - 48, by - 76, 96, 34);
-      ctx.fillStyle = '#292524'; ctx.fillRect(cx - 5, by - 102, 10, 102);
-      ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.moveTo(cx - 88, by - 115); ctx.quadraticCurveTo(cx, by - 82, cx + 88, by - 115); ctx.lineTo(cx + 62, by - 74); ctx.lineTo(cx - 62, by - 74); ctx.fill();
-      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 88, by - 115); ctx.quadraticCurveTo(cx, by - 82, cx + 88, by - 115); ctx.stroke();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const tb = IMAGES.tobuff;
-      if (tb && tb.complete && tb.naturalWidth > 0) ctx.drawImage(tb, tobuffPos.x - 32, tobuffPos.y - 32, 64, 64);
-      else { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(tobuffPos.x, tobuffPos.y, 20, 0, Math.PI * 2); ctx.fill(); }
-      if (beamTimer > 0) { ctx.fillStyle = 'rgba(16,185,129,' + (beamTimer / 35) + ')'; ctx.fillRect(tobuffPos.x - 55, 0, 110, tobuffPos.y); }
-      coffeeCups.forEach(function(c) { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(c.x, c.y, 12, 0, Math.PI * 2); ctx.fill(); });
-      projectiles.forEach(function(p) { ctx.fillStyle = p.type === 'bean' ? '#78350f' : (p.type === 'splash' ? '#f59e0b' : '#38bdf8'); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
-      enemies.forEach(function(e) {
-        const im = IMAGES[e.type];
-        if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
-        else { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); }const im = IMAGES[e.type];
-if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
-else { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); }
-        
-        if (e.shield) { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 5, 0, Math.PI * 2); ctx.stroke(); }
-      });
-      enemyProjectiles.forEach(function(ep) { ctx.fillStyle = '#ef4444'; ctx.fillRect(ep.x - 34, ep.y - 10, 68, 20); ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.fillText(ep.label, ep.x, ep.y); });
-      particles.forEach(function(pt) { ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, 4, 4); });
-      popups.forEach(function(pop) { ctx.fillStyle = pop.color; ctx.font = 'bold 12px sans-serif'; ctx.fillText(pop.text, pop.x, pop.y); });
-    }
-    function loop() { update(); draw(); requestAnimationFrame(loop); }
-    loop();
-  </script>
+    if(!hit&&(p.y<-20||p.x<-20||p.x>W+20))projs.splice(i,1);
+  }
+  for(var i=ens.length-1;i>=0;i--){
+    var e=ens[i],sm=e.sl>0?.4:1;if(e.sl>0)e.sl--;
+    if(e.t==='boss'){e.x+=e.vx*sm;if(e.x<60||e.x>W-60)e.vx*=-1;e.y+=e.vy*sm;if(--e.at<=0){e.at=85;eprojs.push({x:e.x,y:e.y+30,vy:3.5});}}
+    else e.y+=e.vy*sm;
+    if(e.y+e.r>=H-140){hp-=(e.t==='boss'?100:15);ens.splice(i,1);hud();if(hp<=0){over(false);return;}}
+  }
+  for(var i=eprojs.length-1;i>=0;i--){eprojs[i].y+=eprojs[i].vy;if(eprojs[i].y>=H-140){hp-=12;eprojs.splice(i,1);hud();if(hp<=0){over(false);return;}}}
+}
+function draw(){
+  ctx.fillStyle=lv===4?'#1e1b4b':lv===3?'#2a1015':lv===2?'#0f2942':'#090d16';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.moveTo(0,H*.6);ctx.lineTo(W*.25,H*.4);ctx.lineTo(W*.6,H*.38);ctx.lineTo(W,H*.5);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  ctx.fillStyle='#064e3b';ctx.beginPath();ctx.moveTo(0,H*.68);ctx.quadraticCurveTo(W*.5,H*.58,W,H*.66);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  var cx=W/2,by=H-50;
+  ctx.fillStyle='#1c1917';ctx.fillRect(0,by,W,50);ctx.fillStyle='#7f1d1d';ctx.fillRect(cx-45,by-75,90,35);
+  ctx.fillStyle='#1c1917';ctx.beginPath();ctx.moveTo(cx-85,by-110);ctx.quadraticCurveTo(cx,by-80,cx+85,by-110);ctx.lineTo(cx+60,by-72);ctx.lineTo(cx-60,by-72);ctx.fill();
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-85,by-110);ctx.quadraticCurveTo(cx,by-80,cx+85,by-110);ctx.stroke();
+  if(imgs.tobuff&&imgs.tobuff.complete&&imgs.tobuff.naturalWidth>0)ctx.drawImage(imgs.tobuff,tx-30,ty-30,60,60);
+  else{ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(tx,ty,20,0,Math.PI*2);ctx.fill();}
+  if(beam>0){ctx.fillStyle='rgba(16,185,129,0.5)';ctx.fillRect(tx-50,0,100,ty);}
+  cups.forEach(function(u){ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(u.x,u.y,12,0,Math.PI*2);ctx.fill();});
+  projs.forEach(function(p){ctx.fillStyle=p.t==='bean'?'#92400e':p.t==='splash'?'#f59e0b':'#38bdf8';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});
+  ens.forEach(function(e){
+    var im=imgs[e.t];
+    if(im&&im.complete&&im.naturalWidth>0)ctx.drawImage(im,e.x-e.r,e.y-e.r,e.r*2,e.r*2);
+    else{ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle='#10b981';ctx.fillRect(e.x-15,e.y-e.r-8,30*(e.hp/e.mhp),4);
+    if(e.sh){ctx.strokeStyle='#ef4444';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,Math.PI*2);ctx.stroke();}
+  });
+  eprojs.forEach(function(ep){ctx.fillStyle='#ef4444';ctx.fillRect(ep.x-30,ep.y-8,60,16);});
+}
+function loop(){update();draw();requestAnimationFrame(loop);}
+loop();
+</script>
 </body>
 </html>
