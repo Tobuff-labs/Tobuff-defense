@@ -81,7 +81,8 @@ c.addEventListener('touchmove',function(e){e.preventDefault();if(run)aimAt(e);},
 c.addEventListener('mousedown',function(e){if(run)aimAt(e);});
 c.addEventListener('mousemove',function(e){if(run)aimAt(e);});
 function over(w){run=false;document.getElementById('ov-t').innerText=w?'VICTORY! TROMBO KALAH!':'TONGKONAN RUNTUH!';document.getElementById('ov-d').innerText='Level '+lv+'/4 | Score: '+score+' | MCAP: $'+mcap+'K';document.getElementById('s-btn').innerText='MAIN LAGI';document.getElementById('x-btn').style.display='inline-block';document.getElementById('overlay').style.display='flex';}
-function share(){window.open('https://twitter.com('Skor '+score+' ($'+mcap+'K MCAP) di $TOBUFF: Toraja Defense! #TOBUFF'),'_blank');}
+function share(){window.open('https://x.com');}
+
   function update(){
   if(!run)return;if(beam>0)beam--;if(cd>0)cd--;
   if(cd<=0){
