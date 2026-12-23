@@ -89,7 +89,7 @@
       updateHUD();
       document.getElementById('overlay').style.display = 'none';
       document.getElementById('share-btn').style.display = 'none';
-      running = true;
+      running = true; isFiring = true; spawnEnemy();
     }
     function updateHUD() {
       document.getElementById('level').innerText = level;
@@ -170,7 +170,7 @@
     }
     function onStart(e) { if (e.target.tagName === 'BUTTON') return; if (e.cancelable) e.preventDefault(); if (!running) return; isFiring = true; updateAim(e); }
     function onMove(e) { if (e.cancelable) e.preventDefault(); if (!running || !isFiring) return; updateAim(e); }
-    function onEnd() { isFiring = false; }
+    function onEnd() { }
     canvas.addEventListener('mousedown', onStart); canvas.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onEnd);
     canvas.addEventListener('touchstart', onStart, { passive: false }); canvas.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', onEnd);
     function endScreen(win) {
@@ -286,7 +286,10 @@
       enemies.forEach(function(e) {
         const im = IMAGES[e.type];
         if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
-        else { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); }const im = IMAGES[e.type];
+if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
+else { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); }
+        
         if (e.shield) { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 5, 0, Math.PI * 2); ctx.stroke(); }
       });
       enemyProjectiles.forEach(function(ep) { ctx.fillStyle = '#ef4444'; ctx.fillRect(ep.x - 34, ep.y - 10, 68, 20); ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.fillText(ep.label, ep.x, ep.y); });
